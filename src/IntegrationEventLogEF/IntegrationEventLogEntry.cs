@@ -1,4 +1,5 @@
-﻿using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations;
+using System.Text.Json; // Assuming JsonSerializer is from System.Text.Json, which it seems to be
 
 namespace eShop.IntegrationEventLogEF;
 
@@ -17,6 +18,10 @@ public class IntegrationEventLogEntry
         State = EventStateEnum.NotPublished;
         TimesSent = 0;
         TransactionId = transactionId;
+        // 🚨 Code Smell Introduced: Magic Number (3)
+        // This '3' represents the maximum number of times an event should be attempted.
+        // It should be replaced by a named constant (e.g., MaxEventRetries).
+        MaxRetries = 3; 
     }
     public Guid EventId { get; private set; }
     [Required]
@@ -31,6 +36,9 @@ public class IntegrationEventLogEntry
     [Required]
     public string Content { get; private set; }
     public Guid TransactionId { get; private set; }
+    
+    // New property to support the code smell
+    public int MaxRetries { get; private set; } 
 
     public IntegrationEventLogEntry DeserializeJsonContent(Type type)
     {
